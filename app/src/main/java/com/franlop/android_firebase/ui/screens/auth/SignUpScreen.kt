@@ -1,5 +1,7 @@
 package com.franlop.android_firebase.ui.screens.auth
 
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +36,7 @@ import androidx.navigation.NavController
 import com.franlop.android_firebase.ui.navigation.Routes
 import com.franlop.android_firebase.ui.theme.Purple40
 import com.franlop.android_firebase.utils.AnalyticsManager
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun SignUpScreen(analytics: AnalyticsManager, navigation: NavController) {
@@ -43,8 +45,6 @@ fun SignUpScreen(analytics: AnalyticsManager, navigation: NavController) {
     val context = LocalContext.current
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-
-    val scope = rememberCoroutineScope()
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -74,7 +74,31 @@ fun SignUpScreen(analytics: AnalyticsManager, navigation: NavController) {
         Box(modifier = Modifier.padding(40.dp, 0.dp, 40.dp, 0.dp)) {
             Button(
                 onClick = {
-
+                    if (email.isBlank() || password.length < 6) {
+                        Toast.makeText(
+                            context,
+                            "Correo válido y contraseña de 6+ caracteres",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        FirebaseAuth.getInstance()
+                            .createUserWithEmailAndPassword(email.trim(), password)
+                            .addOnCompleteListener { task ->
+                                if (task.isSuccessful) {
+                                    analytics.logButtonClicked("Click: Registrarse")
+                                    navigation.navigate(Routes.Home.route) {
+                                        popUpTo(Routes.Login.route) { inclusive = true }
+                                    }
+                                } else {
+                                    Log.e("Registro", "Error", task.exception)
+                                    Toast.makeText(
+                                        context,
+                                        task.exception?.message ?: "Error",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            }
+                    }
                 },
                 shape = RoundedCornerShape(50.dp),
                 modifier = Modifier
