@@ -12,10 +12,12 @@ import com.franlop.android_firebase.ui.screens.auth.ForgotPasswordScreen
 import com.franlop.android_firebase.ui.screens.auth.LoginScreen
 import com.franlop.android_firebase.ui.screens.auth.SignUpScreen
 import com.franlop.android_firebase.utils.AnalyticsManager
+import com.franlop.android_firebase.utils.AuthManager
 
 @Composable
 fun Navigation(context: Context, navController: NavHostController = rememberNavController()) {
-    var analytics: AnalyticsManager = AnalyticsManager(context)
+    val analytics = AnalyticsManager(context)
+    val auth = AuthManager(context)
 
     Screen {
         NavHost(
@@ -31,7 +33,9 @@ fun Navigation(context: Context, navController: NavHostController = rememberNavC
             composable(Routes.Home.route) {
                 HomeScreen(
                     analytics = analytics,
-                    navigation = navController)
+                    auth = auth,
+                    navigation = navController
+                )
             }
             composable(Routes.SignUp.route) {
                 SignUpScreen(

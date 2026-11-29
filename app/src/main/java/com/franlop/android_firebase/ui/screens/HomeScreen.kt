@@ -1,5 +1,6 @@
 package com.franlop.android_firebase.ui.screens
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,18 +45,19 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.franlop.android_firebase.ui.navigation.Routes
-import com.franlop.android_firebase.ui.screens.login.ContactsScreen
+import com.franlop.android_firebase.ui.screens.db.ContactsScreen
 import com.franlop.android_firebase.ui.screens.login.NotesScreen
 import com.franlop.android_firebase.utils.AnalyticsManager
-import com.google.firebase.auth.FirebaseAuth
+import com.franlop.android_firebase.utils.AuthManager
+import com.franlop.android_firebase.utils.RealtimeManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(analytics: AnalyticsManager, navigation: NavController) {
+fun HomeScreen(analytics: AnalyticsManager, auth: AuthManager, navigation: NavController) {
     analytics.logScreenView(screenName = Routes.Home.route)
+    val context = LocalContext.current
     val navController = rememberNavController()
-    val auth = FirebaseAuth.getInstance()
-    val user = auth.currentUser
+    val user = auth.getCurrentUser()
 
     // Nombre a mostrar: nombre de Google, correo, o "Invitado" si es anónimo
     val userName = when {
@@ -125,7 +128,11 @@ fun HomeScreen(analytics: AnalyticsManager, navigation: NavController) {
                     onDismiss = { showDialog = false }
                 )
             }
-            BottomNavGraph(navController = navController)
+            BottomNavGraph(
+                navController = navController,
+                context = context,
+                authManager = auth
+            )
         }
     }
 }
@@ -192,10 +199,11 @@ fun RowScope.AddItem(
 }
 
 @Composable
-fun BottomNavGraph(navController: NavHostController) {
+fun BottomNavGraph(navController: NavHostController, context: Context, authManager: AuthManager) {
+    val realtime = RealtimeManager(context)
     NavHost(navController = navController, startDestination = BottomNavScreen.Contact.route) {
         composable(route = BottomNavScreen.Contact.route) {
-            ContactsScreen()
+            ContactsScreen(realtime = realtime, authManager = authManager)
         }
         composable(route = BottomNavScreen.Note.route) {
             NotesScreen()
