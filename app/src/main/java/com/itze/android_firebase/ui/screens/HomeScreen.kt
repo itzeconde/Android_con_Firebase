@@ -8,11 +8,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.outlined.ExitToApp
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,7 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,6 +50,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.crashlytics.setCustomKeys
 import com.itze.android_firebase.ui.navigation.Routes
 import com.itze.android_firebase.ui.screens.db.ContactsScreen
 import com.itze.android_firebase.ui.screens.login.NotesScreen
@@ -86,6 +96,26 @@ fun HomeScreen(analytics: AnalyticsManager, auth: AuthManager, navigation: NavCo
                         horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        // Foto de perfil (del video)
+                        if (user?.photoUrl != null) {
+                            AsyncImage(
+                                model = ImageRequest.Builder(context)
+                                    .data(user.photoUrl)
+                                    .crossfade(true)
+                                    .build(),
+                                contentDescription = "Foto de perfil",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.AccountCircle,
+                                contentDescription = "Foto de perfil por defecto",
+                                modifier = Modifier.size(40.dp)
+                            )
+                        }
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
@@ -105,6 +135,26 @@ fun HomeScreen(analytics: AnalyticsManager, auth: AuthManager, navigation: NavCo
                 },
                 colors = TopAppBarDefaults.topAppBarColors(),
                 actions = {
+                    // Botón de Crashlytics (del video)
+                    IconButton(
+                        onClick = {
+                            val crashlytics = FirebaseCrashlytics.getInstance()
+                            crashlytics.setCustomKey("pruebaClaveHome", "Valor a enviar")
+                            crashlytics.log("Mensaje log desde HomeScreen")
+                            crashlytics.setUserId(user?.uid ?: "No Id Found")
+                            crashlytics.setCustomKeys {
+                                key("str", "hello")
+                                key("bool", true)
+                                key("int", 5)
+                                key("long", 5L)
+                                key("float", 1.0f)
+                                key("double", 1.0)
+                            }
+                            throw RuntimeException("Error forzado desde HomeScreen")
+                        }
+                    ) {
+                        Icon(Icons.Default.Warning, contentDescription = "Forzar error")
+                    }
                     IconButton(onClick = { showDialog = true }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ExitToApp,
@@ -200,7 +250,6 @@ fun RowScope.AddItem(
 
 @Composable
 fun BottomNavGraph(navController: NavHostController, context: Context, authManager: AuthManager) {
-    // remember evita crear los managers de nuevo en cada recomposición
     val realtime = remember { RealtimeManager(context) }
     val firestore = remember { FirestoreManager(context) }
 
