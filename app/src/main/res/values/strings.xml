@@ -1,3 +1,5 @@
-<resources>
+﻿<resources>
     <string name="app_name">android_firebase</string>
+    <string name='default_notification_channel_id'>FCM_CHANNEL_ID</string>
 </resources>
+
