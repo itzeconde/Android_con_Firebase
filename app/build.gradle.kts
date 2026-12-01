@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.franlop.android_firebase"
+    namespace = "com.itze.android_firebase"
     compileSdk {
         version = release(37)
     }

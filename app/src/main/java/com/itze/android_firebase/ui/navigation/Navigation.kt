@@ -1,0 +1,54 @@
+package com.itze.android_firebase.ui.navigation
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.itze.android_firebase.ui.screens.HomeScreen
+import com.itze.android_firebase.ui.screens.Screen
+import com.itze.android_firebase.ui.screens.auth.ForgotPasswordScreen
+import com.itze.android_firebase.ui.screens.auth.LoginScreen
+import com.itze.android_firebase.ui.screens.auth.SignUpScreen
+import com.itze.android_firebase.utils.AnalyticsManager
+import com.itze.android_firebase.utils.AuthManager
+
+@Composable
+fun Navigation(context: Context, navController: NavHostController = rememberNavController()) {
+    val analytics = AnalyticsManager(context)
+    val auth = AuthManager(context)
+
+    Screen {
+        NavHost(
+            navController = navController,
+            startDestination = Routes.Login.route
+        ) {
+            composable(Routes.Login.route) {
+                LoginScreen(
+                    analytics = analytics,
+                    navigation = navController,
+                )
+            }
+            composable(Routes.Home.route) {
+                HomeScreen(
+                    analytics = analytics,
+                    auth = auth,
+                    navigation = navController
+                )
+            }
+            composable(Routes.SignUp.route) {
+                SignUpScreen(
+                    analytics = analytics,
+                    navigation = navController
+                )
+            }
+            composable(Routes.ForgotPassword.route) {
+                ForgotPasswordScreen(
+                    analytics = analytics,
+                    navigation = navController
+                )
+            }
+        }
+    }
+}
